@@ -1,0 +1,43 @@
+\begin{thebibliography}{1}
+
+\bibitem{MouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean 4} theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{Mohamed2026prokv}
+Riyas Mohamed Wazir~Mohamed, Yutong Gou, Jifan Shi, and Cheng Long.
+\newblock Your {KV} cache quantizer forgot to subtract the mean: Pre-{RoPE}
+  offset removal with {PRO-KV}.
+\newblock arXiv:2612.19709v1, \url{https://arxiv.org/abs/2612.19709}, December
+  2026.
+
+\bibitem{Neal2015superacc}
+Radford~M. Neal.
+\newblock Fast exact summation using small and large superaccumulators.
+\newblock arXiv:1505.05571v1, \url{https://arxiv.org/abs/1505.05571}, May 2015.
+
+\bibitem{Qin2026vosti}
+Jianxing Qin, Alexander Du, Danfeng Zhang, and Matthew Lentz.
+\newblock Vosti: Specifying, implementing, and verifying deterministic {LLM}
+  inference.
+\newblock arXiv:2609.38981v1, \url{https://arxiv.org/abs/2609.38981}, September
+  2026.
+
+\bibitem{Wang2026samepath}
+Yifei Wang, Jianxing Qin, Hancheng Ye, and Qinsi Wang.
+\newblock Samepath: Full-stack deterministic {LLM} inference across {GPU}
+  generations and vendors.
+\newblock arXiv:2612.11575v1, \url{https://arxiv.org/abs/2612.11575}, December
+  2026.
+
+\bibitem{Yuan2025nondet}
+Jiayi Yuan, Hao Li, Xinheng Ding, and Wenya Xie.
+\newblock Understanding and mitigating numerical sources of nondeterminism in
+  {LLM} inference.
+\newblock arXiv:2506.09501v2, \url{https://arxiv.org/abs/2506.09501}, June
+  2025.
+
+\end{thebibliography}

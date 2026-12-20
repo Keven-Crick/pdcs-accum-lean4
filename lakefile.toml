@@ -1,0 +1,8 @@
+name = "PDCSAccum"
+defaultTargets = ["PDCSAccum", "PDCSF16"]
+
+[[lean_lib]]
+name = "PDCSAccum"
+
+[[lean_lib]]
+name = "PDCSF16"

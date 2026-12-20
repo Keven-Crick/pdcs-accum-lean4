@@ -1,0 +1,104 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.90in,top=0.88in,bottom=0.90in,headheight=19pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyAccent,
+  citecolor=TealAccent,
+  urlcolor=NavyAccent,
+  pdftitle={Schedule-Free Fixed-Point Accumulation, Restart Sufficiency, and Exact 47-Bit Binary16 Carry Semantics in Pure Lean 4},
+  pdfauthor={Keven Crick},
+  pdfsubject={Deterministic Accumulation, Binary16, Round-to-Nearest-Even, Snapshot Restart, Pure-Init Lean 4}
+]{hyperref}
+\emergencystretch=2.6em
+
+\definecolor{NavyAccent}{HTML}{1B3B6F}
+\definecolor{TealAccent}{HTML}{0F766E}
+\definecolor{AmberAccent}{HTML}{B45309}
+\definecolor{SlateText}{HTML}{334155}
+\definecolor{TintAmber}{HTML}{FEF7EC}
+\definecolor{RowShade}{HTML}{F8FAFC}
+
+\titleformat{\section}{\large\bfseries\color{NavyAccent}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{5pt plus 1pt}
+\captionsetup{font=small,labelfont={bf,color=NavyAccent},skip=6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateText}\textit{Schedule-Free Fixed-Point Accumulation and Exact 47-Bit Binary16 Carry in Lean 4}}
+\fancyhead[R]{\footnotesize\color{SlateText}Version 1.0.0 --- December 2026}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NavyAccent!35}\leaders\hrule height \headrulewidth\hfill}}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+
+\newtcolorbox{epistemicbox}[1]{
+  colback=TintAmber,
+  colframe=AmberAccent!75,
+  fonttitle=\bfseries\small,
+  title={#1},
+  left=9pt,right=9pt,top=6pt,bottom=6pt,
+  boxrule=0.6pt,arc=2pt
+}
+
+\newcommand{\LeanTag}{\textsf{\scriptsize\color{NavyAccent}[Dual-ISA Lean]}}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyAccent} Schedule-Free Fixed-Point Accumulation, Restart Sufficiency,\\[4pt]
+  and Exact 47-Bit Binary16 Carry Semantics in Pure Lean 4}\\[11pt]
+  {\large\bfseries Keven Crick}\\[4pt]
+  {\small Independent Researcher \quad $\cdot$ \quad \texttt{kevencrick@icloud.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[5pt]
+  {\footnotesize Version \texttt{1.0.0} \quad $\cdot$ \quad December 20, 2026 \quad $\cdot$ \quad License: Apache-2.0 \quad $\cdot$ \quad Pure \texttt{Lean~4.37.0} (\texttt{Init} only)}
+\end{center}
+\vspace{6pt}
+
+\begin{abstract}
+\noindent
+Deterministic inference systems~\cite{Qin2026vosti,Wang2026samepath,Yuan2025nondet} and prefix-sensitive KV-cache centering schemes~\cite{Mohamed2026prokv} depend on reduction-order independence and bit-exact state continuation across restarts and forks (cf.\ exact superaccumulators~\cite{Neal2015superacc}). In pure-core \texttt{Lean~4.37.0}~\cite{MouraUllrich2021} (\texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}; $59/59$ audited standard-axiom public theorems verified across both \texttt{x86\_64} and \texttt{aarch64} with fresh \texttt{leanchecker -{}-fresh} replay and byte-identical cross-ISA \texttt{pp.all} freeze \texttt{90625155\ldots}), this package formalizes two self-contained modules: (1)~\texttt{PDCSAccum} ($39$ theorems, freeze \texttt{e87723b0\ldots}) proving schedule-free wrapped fixed-point accumulation under the explicit range bound $n M < 2^{w-1}$, schedule-free $64$-row once-rounded state for short and long streams, snapshot/restart/fork sufficiency, and exact selector-distance equivalence; and (2)~\texttt{PDCSF16} ($20$ theorems) proving that every finite IEEE \texttt{binary16} value is an exact integer multiple of $2^{-24}$ bounded by $65{,}504 \cdot 2^{24}$, so any summation tree of at most $64$ values fits strictly inside $\pm 2^{46}$ with exact $47$-bit wrapped carry and schedule-free single round-to-nearest-even directly back to \texttt{binary16}, including a closed double-rounding witness at \texttt{0x3c01}. \textbf{Priority is unassessed.}
+\end{abstract}
+
+\begin{epistemicbox}{Dual-ISA Verification Status and Strict Scope Limits}
+\small
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Dual-ISA Verification \LeanTag:} Both \texttt{PDCSAccum.lean} ($39$ theorems) and \texttt{PDCSF16.lean} ($20$ theorems) passed clean builds, standard-only axiom checks ($59/59$ theorems $\subseteq \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$), non-vacuity probes, byte-identical cross-ISA \texttt{pp.all} freeze (\texttt{90625155\ldots}), and \texttt{leanchecker -{}-fresh} on both \texttt{x86\_64} and \texttt{aarch64}.
+  \item \textbf{Strict Scope Limits:} \texttt{PDCSAccum} covers integer semantics and abstract streaming only; \texttt{PDCSF16} covers finite IEEE \texttt{binary16} inputs only ($e = 31$ maps to \texttt{none}). \textbf{Nothing is claimed about \texttt{BF16} or \texttt{FP32} inputs, \texttt{FP32} hardware arithmetic, or any upstream GPU/CPU kernel.} Related prior work includes Vosti~\cite{Qin2026vosti}, SamePath~\cite{Wang2026samepath}, PRO-KV~\cite{Mohamed2026prokv}, Yuan et al.~\cite{Yuan2025nondet}, Neal~\cite{Neal2015superacc}, and Unimatch (in-repo literature map). Dated December~20, 2026 comparison; \textbf{priority is unassessed}.
+\end{itemize}
+\end{epistemicbox}
+
+\section{Certified Theorems}
+\label{sec:theorems}
+
+\begin{theorem}[Schedule-Free Fixed-Point State and Exact 47-Bit Binary16 Carry \LeanTag{}]
+In pure-\texttt{Init} \texttt{Lean~4.37.0} (\texttt{Audit.lean}: $59/59$ standard-axiom public theorems):
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{\texttt{PDCSAccum} ($39$ theorems):} Under $n M < 2^{w-1}$, wrapped fixed-point accumulation is exact under every reduction tree (\nolinkurl{no_overflow}, \nolinkurl{wrapped_schedule_exact}, \nolinkurl{wrapped_schedules_agree}); the $64$-row once-rounded state is schedule-free for both short and long streams (\nolinkurl{o64state_short}, \nolinkurl{o64state_long}, \nolinkurl{o64state_schedule_free}); snapshots suffice for bit-identical restart and early fork (\nolinkurl{restart_sufficient}, \nolinkurl{fork_from_snapshot}, \nolinkurl{early_fork}); and selector distance equals score (\nolinkurl{sel3_dist_eq_score}, \nolinkurl{nearer_iff}).
+  \item \textbf{\texttt{PDCSF16} ($20$ theorems):} Every finite IEEE \texttt{binary16} value obeys $|u| \le 65{,}504 \cdot 2^{24}$ on the exact $2^{-24}$ grid (\nolinkurl{units_bound}); every sum of $\le 64$ such values lies strictly within $\pm 2^{46}$ (\nolinkurl{sum64_bound}) with exact $47$-bit wrapped carry under any tree (\nolinkurl{wrap47_exact}, \nolinkurl{carry_fits47}); single round-half-even of the exact grid mean directly to \texttt{binary16} is schedule-free (\nolinkurl{finish_schedule_free}) with bounded error (\nolinkurl{rneDiv_err}, \nolinkurl{rshiftRNE_err}) and closed witnesses including double-rounding at \texttt{0x3c01} (\nolinkurl{finish_double_rounding_witness}).
+\end{enumerate}
+\end{theorem}
+
+{\footnotesize
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
