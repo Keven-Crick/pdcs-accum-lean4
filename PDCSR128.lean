@@ -102,7 +102,7 @@ theorem carry_fits128 (l : List Int) (hl : l.length < 64)
   exact ⟨o64state_short l hl, wrap_of_range 128 (by decide) _ (by rw [e]; omega) (by rw [e]; omega)⟩
 
 /-! ## Single round-half-even of the 64-row mean to binary16 (mean units 2^-111; f16 subnormal spacing 2^87 units).
-Valid when the result is finite (|mean| <= 65504); an overflowing center is a violation in the kit (fail closed). -/
+Valid when the result is finite (|mean| <= 65504); an overflowing center is a contract violation (fail closed). -/
 
 /-- Bit length for sums below 2^128, in four stages of at most 32 halvings each (bounded recursion depth for kernel
 `decide`; PDCSF16.bitlen alone uses fuel 64; its witnesses recursed at most 47 levels). -/

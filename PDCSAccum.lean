@@ -1,9 +1,9 @@
 /-
 Portable Deterministic Computational State (PDCSAccum) — Pure-Init Lean 4.37.0 formalization (Copyright (c) 2026 Keven Crick, Apache-2.0).
-Research_Lab desk draft, internal only. Pure Lean 4.37.0 `Init` (no Mathlib, no `sorry`/`axiom`/`native_decide`).
+Pure Lean 4.37.0 `Init` (no Mathlib, no `sorry`/`axiom`/`native_decide`).
 
-Model. A fixed-point accumulation contract for the causal key-centering path of the Silon shared-prefix packet
-(centers.py `once64` / `nearest`, test_early_fork.py), with machine words modelled as `Int.bmod · (2^w)`
+Model. A fixed-point accumulation contract for a causal key-centering path (a 64-row `once64` center and a
+3-way `nearest` selector), with machine words modelled as `Int.bmod · (2^w)`
 (two's-complement wrap; the C++ side must use unsigned arithmetic so that wrap is defined, not UB).
 
 What is stated and proved here:
@@ -193,7 +193,7 @@ theorem sumTo_sub (n : Nat) (f g : Nat → Int) :
 /-- Squared Euclidean distance over n channels. -/
 def dist (n : Nat) (x c : Nat → Int) : Int := sumTo n (fun i => (x i - c i) * (x i - c i))
 
-/-- The Quant_Lab write-path score: 2 x·c - |c|^2 (larger is closer). -/
+/-- The write-path score: 2 x·c - |c|^2 (larger is closer). -/
 def score (n : Nat) (x c : Nat → Int) : Int := sumTo n (fun i => 2 * (x i * c i) - c i * c i)
 
 def sq (n : Nat) (x : Nat → Int) : Int := sumTo n (fun i => x i * x i)
@@ -212,7 +212,7 @@ theorem nearer_iff (n : Nat) (x a b : Nat → Int) :
     dist n x a ≤ dist n x b ↔ score n x b ≤ score n x a := by
   rw [dist_eq, dist_eq]; omega
 
-/-- 3-way argmin with the packet's stable tie order (plain=0, calibration=1, session=2): earlier wins ties. -/
+/-- 3-way argmin with a stable tie order (plain=0, calibration=1, session=2): earlier wins ties. -/
 def sel3 (d0 d1 d2 : Int) : Nat :=
   if d1 < d0 then (if d2 < d1 then 2 else 1) else (if d2 < d0 then 2 else 0)
 
@@ -361,7 +361,7 @@ theorem o64state_schedule_free (a b : List Int) (ha : a.length < 64) (hp : List.
   have hb : b.length < 64 := by rw [← hp.length_eq]; exact ha
   rw [o64state_short a ha, o64state_short b hb, lsum_perm hp, hp.length_eq]
 
-/-- Early-fork theorem (test_early_fork.py, all cuts 1..63, as a statement): resuming from the serialized
+/-- Early-fork theorem (all cuts 1..63, as a statement): resuming from the serialized
 short state of P reproduces the cold rows of P+A for every A, with no access to P's rows. -/
 theorem early_fork (enc : O64 → List UInt8) (dec : List UInt8 → O64) (hcodec : ∀ s, dec (enc s) = s)
     (p a : List Int) :

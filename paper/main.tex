@@ -1,6 +1,6 @@
 \documentclass[10pt,letterpaper]{article}
 
-\usepackage[margin=0.90in,top=0.88in,bottom=0.90in,headheight=19pt]{geometry}
+\usepackage[margin=0.95in,top=0.9in,bottom=0.95in,headheight=19pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -8,97 +8,389 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{colortbl}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
-\usepackage[most]{tcolorbox}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
 \usepackage[
   colorlinks=true,
   linkcolor=NavyAccent,
   citecolor=TealAccent,
   urlcolor=NavyAccent,
-  pdftitle={Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry, and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4},
+  pdftitle={Portable Deterministic Accumulation State: Schedule-Free Restart Carries for Binary16 and Range-Bounded Binary32 in Pure Lean 4},
   pdfauthor={Keven Crick},
-  pdfsubject={Deterministic Accumulation, Binary16, Binary32, Round-to-Nearest-Even, Snapshot Restart, Pure-Init Lean 4}
+  pdfsubject={Deterministic accumulation, restart state, binary16, binary32, round-to-nearest-even, Lean 4}
 ]{hyperref}
-\emergencystretch=2.6em
 
 \definecolor{NavyAccent}{HTML}{1B3B6F}
 \definecolor{TealAccent}{HTML}{0F766E}
-\definecolor{AmberAccent}{HTML}{B45309}
 \definecolor{SlateText}{HTML}{334155}
-\definecolor{TintAmber}{HTML}{FEF7EC}
-\definecolor{RowShade}{HTML}{F8FAFC}
 
 \titleformat{\section}{\large\bfseries\color{NavyAccent}}{\thesection}{0.7em}{}
-\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{5pt plus 1pt}
-\captionsetup{font=small,labelfont={bf,color=NavyAccent},skip=6pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyAccent}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt plus 3pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt}
+\captionsetup{font=small,labelfont={bf,color=NavyAccent},skip=5pt}
+\setlist{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{SlateText}\textit{Schedule-Free Fixed-Point, Binary16, and 128-Bit Binary32 Carry in Pure Lean 4}}
-\fancyhead[R]{\footnotesize\color{SlateText}Version 1.1.0 --- December 2026}
+\fancyhead[L]{\footnotesize\color{SlateText}\textit{Portable Deterministic Accumulation State in Pure Lean 4}}
+\fancyhead[R]{\footnotesize\color{SlateText}Version 1.2.0, December 2026}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{NavyAccent!35}\leaders\hrule height \headrulewidth\hfill}}
 
 \theoremstyle{definition}
-\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
 
-\newtcolorbox{epistemicbox}[1]{
-  colback=TintAmber,
-  colframe=AmberAccent!75,
-  fonttitle=\bfseries\small,
-  title={#1},
-  left=9pt,right=9pt,top=6pt,bottom=6pt,
-  boxrule=0.6pt,arc=2pt
-}
-
-\newcommand{\LeanTag}{\textsf{\scriptsize\color{NavyAccent}[Dual-ISA Lean]}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\bmodw}{\operatorname{wrap}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.12}
+\emergencystretch=3em
 
 \begin{document}
 
 \thispagestyle{plain}
 \begin{center}
-  {\LARGE\bfseries\color{NavyAccent} Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry,\\[4pt]
-  and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4}\\[11pt]
-  {\large\bfseries Keven Crick}\\[4pt]
-  {\small Independent Researcher \quad $\cdot$ \quad \texttt{kevencrick@icloud.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[5pt]
-  {\footnotesize Version \texttt{1.1.0} \quad $\cdot$ \quad December 20, 2026 \quad $\cdot$ \quad License: Apache-2.0 \quad $\cdot$ \quad Pure \texttt{Lean~4.37.0} (\texttt{Init} only)}
+  {\LARGE\bfseries\color{NavyAccent} Portable Deterministic Accumulation State:\\[3pt]
+  \Large Schedule-Free Restart Carries for Binary16 and\\[2pt]
+  Range-Bounded Binary32 in Pure Lean~4,\\[2pt]
+  with a Two-ISA Empirical Study}\\[10pt]
+  {\large\bfseries Keven Crick}\\[3pt]
+  {\small Independent Researcher \quad$\cdot$\quad \href{mailto:kevencrick@icloud.com}{\texttt{kevencrick@icloud.com}} \quad$\cdot$\quad ORCID \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[4pt]
+  {\footnotesize Version 1.2.0 \quad$\cdot$\quad December 20, 2026 \quad$\cdot$\quad Apache-2.0 \quad$\cdot$\quad \url{https://github.com/Keven-Crick/pdcs-accum-lean4}}
 \end{center}
-\vspace{6pt}
+\vspace{2pt}
 
 \begin{abstract}
 \noindent
-Deterministic inference systems~\cite{Qin2026vosti,Wang2026samepath,Yuan2025nondet} and prefix-sensitive KV-cache centering schemes~\cite{Mohamed2026prokv} depend on reduction-order independence and bit-exact state continuation across restarts and forks (cf.\ exact superaccumulators~\cite{Neal2015superacc}). In pure-core \texttt{Lean~4.37.0}~\cite{MouraUllrich2021} (\texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}; $82/82$ audited standard-axiom public theorems verified across both \texttt{x86\_64} and \texttt{aarch64} with fresh \texttt{leanchecker -{}-fresh} replay and byte-identical cross-ISA \texttt{pp.all} freeze \texttt{dc7dc1e7\ldots}), this \texttt{v1.1.0} package formalizes three self-contained modules: (1)~\texttt{PDCSAccum} ($39$ theorems, unchanged from \texttt{v1.0.0}) proving schedule-free wrapped fixed-point accumulation under $n M < 2^{w-1}$, schedule-free $64$-row once-rounded state, snapshot/restart/fork sufficiency, and exact selector-distance equivalence; (2)~\texttt{PDCSF16} ($20$ theorems, unchanged from \texttt{v1.0.0}) proving exact $2^{-24}$-grid $47$-bit carry and schedule-free single round-half-even for all finite IEEE \texttt{binary16} values; and (3)~\textbf{new in \texttt{v1.1.0}}, \texttt{PDCSR128} ($23$ theorems) proving that every IEEE \texttt{binary32} value inside the declared range ($\pm 0$ or $2^{-82} \le |x| < 2^{16}$, biased exponent $e \in [45, 142]$) decodes to an exact integer multiple of $2^{-105}$ strictly below $2^{121}$, so any sum of $\le 64$ such values lies strictly inside $\pm 2^{127}$ with order-free wrapping 128-bit carry ($1{,}028$\,B/head) and schedule-free single round-half-even to \texttt{binary16} (with explicit out-of-range violation characterization and double-rounding witness). \textbf{Priority is unassessed.}
+A streaming computation that keeps a running reduction (here, the per-channel mean of the leading 64 key vectors of an attention head, used as a centering offset before low-bit quantization) can be paused, resumed, forked, or migrated only if its saved state is a well-defined function of the input rows. Floating-point summation is not associative, so the bytes of an FP32 running sum depend on chunking, thread count, and reduction tree, even when downstream outputs look identical. This paper specifies and verifies a portable restart state for that setting. Three pure-\texttt{Init} Lean~4.37.0 modules (82 public theorems, no Mathlib, no \texttt{sorry}, no \texttt{native\_decide}, only the standard axioms) establish: (i)~wrapped $w$-bit fixed-point accumulation is exact under every reduction tree when $nM<2^{w-1}$, and a serialized snapshot is sufficient for bit-identical restart and fork at every cut, including cuts inside the 64-row window; (ii)~every finite IEEE binary16 value is an integer multiple of $2^{-24}$, so any sum of at most 64 of them fits a 47-bit two's-complement carry and the mean can be rounded once, ties-to-even, directly to binary16; (iii)~every binary32 value equal to $\pm0$ or with $2^{-82}\le|x|<2^{16}$ is an integer multiple of $2^{-105}$ below $2^{121}$, so a 128-bit carry is exact for at most 64 such terms, with an exact characterization of out-of-range inputs. The proofs replay under \texttt{leanchecker --fresh} on x86\_64 and aarch64 with a byte-identical cross-ISA \texttt{pp.all} digest. An empirical study complements the proofs: on synthetic inputs, 437 of 437 output files are byte-identical across the two ISAs; FP32 sequential accumulation differs from the exactly rounded mean by one binary16 ULP in 128 of 128 channels of every near-tie input; and an unpinned FP32 chunk-tree carry changes its bytes at 60 of 63 sub-window cuts while outputs stay identical. On real SmolLM2-135M keys, 9 of 180 heads are order-sensitive (Clopper--Pearson 95\% interval $[2.31\%, 9.28\%]$ per head), and the 128-bit carry (1{,}028\,B per 64-dimensional head) matches a generic exact superaccumulator byte for byte with zero range violations. Throughput data are x86-only, non-authoritative, and reported as such. Priority is unassessed.
 \end{abstract}
 
-\begin{epistemicbox}{Dual-ISA Verification Status (v1.1.0) and Strict Scope Limits}
-\small\raggedright
-\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-  \item \textbf{Dual-ISA Verification \LeanTag:} All three modules (\texttt{PDCSAccum.lean} $39$, \texttt{PDCSF16.lean} $20$, \texttt{PDCSR128.lean} $23$; total $82/82$ public theorems) passed clean builds, standard-only axiom checks, non-vacuity probes (\texttt{P01}--\texttt{P03}), byte-identical cross-ISA \texttt{pp.all} freeze (\texttt{dc7dc1e7\ldots}, preserving all $18$ \texttt{v1.0.0} per-name digests verbatim), and \texttt{leanchecker -{}-fresh} on both \texttt{x86\_64} and \texttt{aarch64}.
-  \item \textbf{Strict Scope Limits:} \texttt{PDCSAccum} covers integer semantics and abstract streaming; \texttt{PDCSF16} covers finite \texttt{binary16} inputs only ($e = 31 \mapsto \texttt{none}$); \texttt{PDCSR128} covers \texttt{binary32} strictly inside $\pm 0$ or $2^{-82} \le |x| < 2^{16}$ (out-of-range values map to \texttt{none} and fall back to a generic exact carry). \textbf{Nothing is claimed about out-of-range \texttt{binary32} inputs, \texttt{BF16}, \texttt{FP32} hardware arithmetic, or upstream GPU/CPU kernels.} Related prior work includes Vosti~\cite{Qin2026vosti}, SamePath~\cite{Wang2026samepath}, PRO-KV~\cite{Mohamed2026prokv}, Yuan et al.~\cite{Yuan2025nondet}, Neal~\cite{Neal2015superacc}, and Unimatch. Dated December~20, 2026; \textbf{priority is unassessed}.
-\end{itemize}
-\end{epistemicbox}
+\section{Introduction}
+\label{sec:intro}
 
-\section{Certified Theorems (v1.1.0)}
-\label{sec:theorems}
+\paragraph{Problem.} Deterministic inference work has moved from run-to-run reproducibility toward bitwise contracts across batch shapes, parallelism layouts, and hardware~\cite{He2025nondet,Yuan2025nondet,Qin2026vosti,Wang2026samepath,Zhu2026unimatch}. A related but distinct need arises when a computation must be \emph{suspended and continued}: a conversation branches at an arbitrary token, a long prefill is chunked differently on resume, or a session migrates to a host with a different instruction set. The object that must then be byte-exact is not the output of one forward pass but the \emph{carry}: the smallest state on which all future outputs depend.
 
-\begin{theorem}[Schedule-Free Fixed-Point, 47-Bit Binary16, and 128-Bit Binary32 Carry \LeanTag{}]
-In pure-\texttt{Init} \texttt{Lean~4.37.0} (\texttt{Audit.lean}: $82/82$ standard-axiom public theorems):
-\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
-  \item \textbf{\texttt{PDCSAccum} ($39$ theorems):} Under $n M < 2^{w-1}$, wrapped fixed-point accumulation is exact under every reduction tree (\nolinkurl{no_overflow}, \nolinkurl{wrapped_schedule_exact}, \nolinkurl{wrapped_schedules_agree}); the $64$-row once-rounded state is schedule-free (\nolinkurl{o64state_schedule_free}); snapshots suffice for bit-identical restart and early fork (\nolinkurl{restart_sufficient}, \nolinkurl{fork_from_snapshot}, \nolinkurl{early_fork}); and selector distance equals score (\nolinkurl{sel3_dist_eq_score}, \nolinkurl{nearer_iff}).
-  \item \textbf{\texttt{PDCSF16} ($20$ theorems):} Every finite IEEE \texttt{binary16} value obeys $|u| \le 65{,}504 \cdot 2^{24}$ on the exact $2^{-24}$ grid (\nolinkurl{units_bound}); every sum of $\le 64$ values lies strictly within $\pm 2^{46}$ (\nolinkurl{sum64_bound}) with exact $47$-bit wrapped carry (\nolinkurl{wrap47_exact}, \nolinkurl{carry_fits47}) and schedule-free single round-half-even to \texttt{binary16} (\nolinkurl{finish_schedule_free}, \nolinkurl{finish_double_rounding_witness}).
-  \item \textbf{\texttt{PDCSR128} ($23$ theorems, new in \texttt{v1.1.0}):} Every IEEE \texttt{binary32} bit pattern with $x = \pm 0$ or $e \in [45, 142]$ ($2^{-82} \le |x| < 2^{16}$) decodes to an exact integer multiple of $2^{-105}$ satisfying $|u| \le (2^{24} - 1) \cdot 2^{97} < 2^{121}$ (\nolinkurl{units128_bound}) with exact violation characterization (\nolinkurl{units128_none_iff}); any summation tree of $\le 64$ in-range terms lies strictly within $\pm 2^{127}$ (\nolinkurl{sum64_bound128}) so 128-bit wrapping carry is exact and round-trips under any schedule (\nolinkurl{wrap128_exact}, \nolinkurl{carry_fits128}), and single round-half-even of the exact $64$-row mean directly to \texttt{binary16} is schedule-free with closed double-rounding witness at \texttt{0x3c01}.
+We study this question on a concrete, small computation that already exhibits the difficulty. Let $k_0,k_1,\dots\in\mathbb{R}^D$ be the pre-RoPE keys of one attention head. A causal centering scheme accumulates the per-channel sum of rows $0..63$, freezes the rounded mean $c=\operatorname{round}(\frac{1}{64}\sum_{t<64}k_t)$ at row 64, and subtracts $c$ before a 4-bit quantizer for every later row (rows $0..63$ use $c=0$). Leading-chunk mean subtraction of this kind is the subject of PRO-KV~\cite{Mohamed2026prokv}, whose prototype requires prefix caching to be off and whose center depends on the prefill chunk size. A restart snapshot taken at cut $c_{\mathrm{cut}}<64$ must therefore carry a count and a per-channel partial sum; at $c_{\mathrm{cut}}\ge 64$ it carries the frozen center. If the partial sum is an FP32 running value, its bytes depend on the order of additions, and so may the frozen center and every quantized row after it.
+
+\paragraph{Approach.} We make the carry an \emph{exact} integer on a fixed grid. For binary16 keys the grid is $2^{-24}$ and the carry needs 47 bits; for binary32 keys in a declared range the grid is $2^{-105}$ and the carry needs 128 bits. The mean is rounded once, ties-to-even, directly to binary16. Exactness removes the order constraint entirely: any permutation, tree, chunking, thread count, or SIMD width yields the same bytes. The reference is the correctly rounded mean, which is implementation-independent.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Formal development} (Section~\ref{sec:formal}). Three pure-\texttt{Init} Lean~4.37.0~\cite{MouraUllrich2021} modules, \lean{PDCSAccum} (39 theorems), \lean{PDCSF16} (20) and \lean{PDCSR128} (23), with full statements, proof architecture, exact axiom usage, non-vacuity probes, and a cross-ISA declaration digest.
+  \item \textbf{Synthetic two-ISA study} (Section~\ref{sec:synthetic}). A C++20 harness with seven accumulation arms, pre-registered gates, and a pre-registered near-tie prediction, run on x86\_64 and aarch64, including a disclosed post-hoc revision of one negative-control gate.
+  \item \textbf{Real-key study} (Section~\ref{sec:realkey}). All 90 KV heads of SmolLM2-135M~\cite{Allal2025smollm2} on each ISA, analyzed under a decision rule sealed before the data existed, plus a measurement of the 128-bit carry against a generic exact superaccumulator.
+  \item \textbf{Scope and reproducibility} (Sections~\ref{sec:limits}--\ref{sec:repro}). Explicit boundaries of every claim and commands to replay the formal results.
 \end{enumerate}
+\noindent Contribution category: \emph{Formalization} and \emph{Independent Verification}. The underlying techniques (exact fixed-point accumulation, single final rounding, absolute-grid pinning) are established~\cite{Kulisch2008,Neal2015superacc,DemmelNguyen2015,Zhu2026unimatch,Wang2026samepath}; the contribution is their machine-checked integration into a restart-state contract and the measurements that motivate it. Compared with version 1.1.0~\cite{Crick2026v110}, version 1.2.0 leaves every theorem statement and proof unchanged and adds this full paper, the non-vacuity probes as files, and a code-digest check tying the released sources to the verified ones.
+
+\section{Setting and Contract}
+\label{sec:setting}
+
+\begin{definition}[Causal streaming machine]
+A machine $m=(\mathit{step},\mathit{emit})$ over state $S$, input $X$, output $Y$ has $\mathit{step}:S\to X\to S$ and $\mathit{emit}:S\to X\to Y$; $\mathit{run}(s,[\,])=(s,[\,])$ and $\mathit{run}(s,x{::}xs)=(s',\,\mathit{emit}(s,x){::}ys)$ where $(s',ys)=\mathit{run}(\mathit{step}(s,x),xs)$.
+\end{definition}
+
+\begin{definition}[Window-64 centering automaton]
+The per-channel state is $\mathsf{acc}(n,s)$ with $n<64$ rows and exact sum $s\in\Z$, or $\mathsf{frozen}(c)$. The step is $\mathsf{acc}(n,s)\xrightarrow{x}\mathsf{frozen}(\mathrm{div}_{64}(s+x))$ if $n+1=64$ and $\mathsf{acc}(n+1,s+x)$ otherwise; $\mathsf{frozen}(c)$ absorbs all input. The emitted center is $0$ while accumulating and $c$ afterwards. In the integer model $\mathrm{div}_{64}(s)=\lfloor (s+32)/64\rfloor$; the binary16 and binary32 contracts replace it by a single round-half-even to binary16.
+\end{definition}
+
+A \emph{snapshot} at cut $c_{\mathrm{cut}}$ is an encoding $\mathit{enc}(s_{c_{\mathrm{cut}}})$ of the machine state after the prefix. Four requirements define a portable restart state:
+\begin{enumerate}[label=(R\arabic*)]
+  \item \emph{Sufficiency:} resuming from $\mathit{dec}(\mathit{enc}(s))$ reproduces the cold run's suffix outputs and final state.
+  \item \emph{Schedule freedom:} $s$ is a function of the multiset of prefix rows (for cuts below 64) or of the leading 64 rows, never of chunking, threads or tree shape.
+  \item \emph{Bounded size:} the carry fits a fixed-width word per channel, with no overflow under any schedule.
+  \item \emph{Named reference:} the rounding of the frozen center is specified, so two conforming implementations agree on every bit.
+\end{enumerate}
+The contract tuple therefore names the key contract (binary16 or binary32 inputs), the accumulator, and the rounding reference. FP32 sequential accumulation (A-seq below) satisfies (R1) and (R3) but satisfies (R2) only if the order is pinned, and its reference differs from the correctly rounded mean (Section~\ref{sec:synthetic}).
+
+\section{Related Work and Dated Prior-Art Comparison}
+\label{sec:related}
+
+Table~\ref{tab:prior} summarizes the closest work. The comparison was compiled from the public arXiv versions listed (abstracts, metadata, and body text) on December~20, 2026; scope limits are paraphrased from the sources and are not a complete survey. Unimatch, SamePath and Vosti own bitwise contracts for inference engines and must be built on, not re-claimed; FrontierReplay is the closest work on boundary-state replay for hybrid recurrent layers.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Dated comparison (December 20, 2026). ``Not covered'' lists limits stated in, or read from, each source relative to the restart-carry question; it is not a criticism of the source's own goals.}
+\label{tab:prior}
+\begin{tabularx}{\linewidth}{@{}P{2.25cm}LLL@{}}
+\toprule
+\textbf{Work} & \textbf{What is pinned or shared} & \textbf{Guarantee} & \textbf{Not covered (restart-carry view)} \\
+\midrule
+Unimatch~\cite{Zhu2026unimatch} & Absolute 64-aligned chunk grid for gated-delta state; partial chunks recomputed; 64-bit fixed-point log-decay sums; integer MoE combine & Bitwise rollout${=}$trainer log-probabilities on one GPU family & Same-instruction GPUs only; no serialized restart format; no proof; no quantized KV \\
+SamePath~\cite{Wang2026samepath} & Numerics plan pinning op order and rounding by logical position; 64-bit fixed-point reduction tier & Bitwise within a tier across GPU generations and vendors & Quantized FP8/FP4 and pipeline/expert parallelism left to future work; no CPU/ISA coverage; no portable snapshot; no proof \\
+Vosti~\cite{Qin2026vosti} & Kernel and launch configuration fixed at init; exact logical-prefix page reuse & Formally verified bitwise logits against a cold forward (Verus engine; relational kernel analysis) & One GPU, BF16, one configuration; no cross-dtype, cross-config or cross-hardware agreement; no quantization \\
+Frontier\-Replay~\cite{Wang2026frontierreplay} & Recurrent/conv state checkpoints for hybrid models; logged inputs and rounding masks; replay from an anchor & State-level bitwise equality measured, not proved; outputs 92\% token-identical under greedy & Rounding logged rather than pinned to a grid; no portable snapshot; no cross-host or quantized state \\
+PRO-KV~\cite{Mohamed2026prokv} & Leading-chunk pre-RoPE mean key per head, rounded to 16 bit and frozen & Accuracy (statistical) & Prototype requires prefix caching off; center depends on prefill chunk size; no determinism claim \\
+Yuan et al.~\cite{Yuan2025nondet}; He~\cite{He2025nondet} & FP32 compute for sensitive ops; batch-invariant kernels & Reduced divergence; run-to-run determinism on fixed hardware and software & Not bitwise across hardware; no restart state \\
+Neal~\cite{Neal2015superacc}; Kulisch~\cite{Kulisch2008}; Zhu--Hayes~\cite{ZhuHayes2010} & Exact superaccumulators and online exact summation & Exact sum, single final rounding; serial${=}$parallel & General-purpose (FP64/FP32 width); no binary16 47-bit or range-bounded 128-bit sizing; no mechanized proof \\
+Demmel--Nguyen~\cite{DemmelNguyen2015,Ahrens2020}; Collange et al.~\cite{Collange2015} & Pre-rounded bins (ReproBLAS); expansions with superaccumulator fallback (ExBLAS) & Reproducible (order-independent) parallel sums & Bins trade exactness for bounded error; no restart-state formalization \\
+\midrule
+This work & Exact integer carry on a fixed grid ($2^{-24}$ or $2^{-105}$), one RNE to binary16 & Machine-checked sufficiency, schedule freedom and width bounds; two-ISA byte identity measured & See Section~\ref{sec:limits}: no GPU kernels, no BF16 contract, no upstream determinism \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{What remains distinct.} No source in Table~\ref{tab:prior}, as read on the comparison date, combines (a)~a serialized restart carry valid at arbitrary cuts including cuts inside the statistic window, (b)~exactness that makes the carry bytes schedule-free and ISA-independent, and (c)~a machine-checked statement of sufficiency and width. Each ingredient individually has precedent. Priority is unassessed.
+
+\section{Formal Development}
+\label{sec:formal}
+
+All modules are pure-\texttt{Init} Lean~4.37.0. Machine words are modelled by balanced residues: $\bmodw_w(z)=\texttt{Int.bmod}\ z\ 2^w\in[-2^{w-1},2^{w-1})$, which is the value of an \texttt{int}$w$ after two's-complement reinterpretation of unsigned arithmetic. Implementations must therefore accumulate in unsigned types (signed overflow is undefined in C and C++). A reduction schedule is a binary tree $t$ over integer leaves with exact evaluation $\mathit{eval}$ and wrapped evaluation $\mathit{evalW}_w$, in which every internal addition is wrapped.
+
+\subsection{\texorpdfstring{PDCSAccum: schedule freedom, width, selector, and restart (39 theorems)}{PDCSAccum: schedule freedom, width, selector, and restart (39 theorems)}}
+
+\begin{theorem}[Exact sums are schedule-free; \lean{lsum_perm}, \lean{schedule_independent}]
+If the leaf lists of trees $t,u$ are permutations of each other, then $\mathit{eval}(t)=\mathit{eval}(u)$.
+\end{theorem}
+\noindent\emph{Proof architecture.} \lean{RTree.eval_eq_lsum} reduces tree evaluation to a list sum by structural induction using \lean{lsum_append}; \lean{lsum_perm} is induction on the \texttt{List.Perm} derivation (cases \texttt{nil}, \texttt{cons}, \texttt{swap}, \texttt{trans}), with \texttt{omega} closing the swap case.
+
+\begin{theorem}[Wrapped schedules are exact in range; \lean{RTree.evalW_eq_wrap}, \lean{wrapped_schedule_exact}, \lean{wrapped_schedules_agree}, \lean{no_overflow}]
+For every tree $t$ and $w>0$: $\mathit{evalW}_w(t)=\bmodw_w(\mathit{eval}(t))$. Hence, if $-2^{w-1}\le \mathit{eval}(t)<2^{w-1}$, then $\mathit{evalW}_w(t)=\mathit{eval}(t)$, even when partial sums overflow; two trees over permuted leaves agree in $w$ bits with no range hypothesis; and if all $n$ leaves satisfy $|x|\le M$ with $nM<2^{w-1}$, every wrapped schedule returns the exact sum.
+\end{theorem}
+\noindent\emph{Proof architecture.} The key lemma is that $\bmodw_w$ is a ring map modulo $2^w$: induction on $t$ with \texttt{Int.bmod\_add\_bmod} and \texttt{Int.add\_bmod\_bmod}. \lean{wrap_of_range} applies \texttt{Int.bmod\_eq\_of\_le} after rewriting $2^w=2\cdot 2^{w-1}$. \lean{lsum_bound} bounds $|\sum|\le nM$ by list induction. Concrete headroom facts (\lean{once64_int32_headroom}: $64(2^{25}-1)<2^{31}$; \lean{once64_int64_headroom}; \lean{score_int64_headroom}: $128\cdot 2^{54}<2^{63}$) are closed by \texttt{decide}.
+
+\begin{theorem}[Pinned mean; \lean{div64_err}, \lean{div64_range}, \lean{div64_mono}]
+With $\mathrm{div}_{64}(s)=\lfloor(s+32)/64\rfloor$: $-32<64\,\mathrm{div}_{64}(s)-s\le 32$; if $|s|\le 64M$ then $|\mathrm{div}_{64}(s)|\le M$; and $\mathrm{div}_{64}$ is monotone. The center needs no wider format than a key.
 \end{theorem}
 
+\begin{theorem}[Exact selector equivalence; \lean{dist_eq}, \lean{nearer_iff}, \lean{sel3_shift}, \lean{sel3_dist_eq_score}]
+Over $\Z$, $\mathrm{dist}(x,c)=\sum_i(x_i-c_i)^2=\|x\|^2-\mathrm{score}(x,c)$ with $\mathrm{score}(x,c)=\sum_i(2x_ic_i-c_i^2)$. Consequently $\mathrm{dist}(x,a)\le\mathrm{dist}(x,b)\iff\mathrm{score}(x,b)\le\mathrm{score}(x,a)$, and the three-way lowest-index-tie argmin returns the same index whether computed from distances or from negated scores.
+\end{theorem}
+\noindent\emph{Proof architecture.} \lean{dist_eq} is induction on the channel count with a per-term ring identity; \lean{sel3_shift} shows the argmin is invariant under a common additive shift by exhaustive case split on the three comparisons; the shift by $\|x\|^2$ then transports distances to scores. In floating point the two forms can disagree near ties; over integers no decision can change.
+
+\begin{theorem}[Prefix stability, branching, restart]
+Lean: \lean{prefix_stable}, \lean{branch_independent}, \lean{restart_sufficient}, \lean{fork_from_snapshot}. For every machine, the outputs emitted for prefix $p$ are unchanged by any continuation; $p{+}\!\!+a$ and $p{+}\!\!+b$ emit identical rows for $p$. If a codec satisfies $\mathit{dec}(\mathit{enc}(s))=s$ for all $s$, then $\mathit{run}(\mathit{dec}(\mathit{enc}(\mathit{run}(s_0,p).1)),a)$ equals the cold run's final state and its outputs after position $|p|$; the same holds for every branch resumed from one snapshot.
+\end{theorem}
+\noindent\emph{Proof architecture.} \lean{Machine.run_append} decomposes a run over $p{+}\!\!+a$ by induction on $p$; \lean{Machine.run_length} supplies the length bookkeeping for \texttt{take}/\texttt{drop}. Sufficiency is a direct rewrite with the codec hypothesis. These statements are abstract: they hold for any state type, which is why the remaining work is making the concrete state well defined.
+
+\begin{theorem}[Closed-form window state; \lean{acc_closed}, \lean{frozen_absorbs}, \lean{o64state_short}, \lean{o64state_long}, \lean{o64state_schedule_free}, \lean{early_fork}]
+Let $\sigma(l)$ be the automaton state after rows $l$ from $\mathsf{acc}(0,0)$. If $|l|<64$ then $\sigma(l)=\mathsf{acc}(|l|,\sum l)$; if $|l|\ge 64$ then $\sigma(l)=\mathsf{frozen}(\mathrm{div}_{64}(\sum \mathrm{take}_{64}\,l))$. Two short row lists that are permutations of each other give the identical state. For any codec on byte lists that round-trips states, resuming from the serialized short state of $p$ reproduces the cold outputs of $p{+}\!\!+a$ after $|p|$, for every continuation $a$, without access to the rows of $p$.
+\end{theorem}
+\noindent\emph{Proof architecture.} \lean{run_fst_foldl} identifies the state component with a left fold. \lean{acc_closed} is induction under the invariant $n+|l|<64$; \lean{o64state_long} splits the list at 63, takes one more row to trigger the freeze, and applies \lean{frozen_absorbs}. \lean{early_fork} instantiates \lean{restart_sufficient}.
+
+\subsection{\texorpdfstring{PDCSF16: exact binary16 grid and 47-bit carry (20 theorems)}{PDCSF16: exact binary16 grid and 47-bit carry (20 theorems)}}
+
+\begin{definition}[Binary16 units]
+For a 16-bit pattern $b$ with sign bit $s$, exponent field $e$ and fraction $f$, let $\mathrm{mag}(e,f)=f$ if $e=0$ and $(1024+f)\,2^{e-1}$ otherwise. Then $\mathrm{units}(b)=\texttt{none}$ if $e=31$ (infinity or NaN), and $(-1)^s\,\mathrm{mag}(e,f)$ otherwise. The represented value is $\mathrm{units}(b)\cdot 2^{-24}$~\cite{IEEE754}.
+\end{definition}
+
+\begin{theorem}[Grid and carry width; \lean{units_bound}, \lean{sum64_bound}, \lean{wrap47_exact}, \lean{carry_fits47}]
+If $\mathrm{units}(b)=u$ then $|u|\le \mathrm{MAXU}=65504\cdot 2^{24}$. Any list of at most 64 values with $|x|\le\mathrm{MAXU}$ sums strictly inside $(-2^{46},2^{46})$, so every tree over at most 64 such leaves satisfies $\mathit{evalW}_{47}(t)=\mathit{eval}(t)$; for a cut below 64, the window state is $\mathsf{acc}(|l|,\sum l)$ and $\bmodw_{47}(\sum l)=\sum l$.
+\end{theorem}
+\noindent\emph{Proof architecture.} \lean{mag_le} bounds $(1024+f)2^{e-1}\le 2047\cdot 2^{29}=\mathrm{MAXU}$ via \texttt{Nat.pow\_le\_pow\_right}. The sum bound is \lean{lsum_bound} with $64\cdot\mathrm{MAXU}=2^{46}-2^{35}<2^{46}$, discharged by \texttt{omega} after the closed constant \lean{pow46}. The carry theorems then instantiate the PDCSAccum results at $w=47$. A 47-bit carry is stored sign-extended in 6 bytes per channel.
+
+\paragraph{Single rounding.} $\mathrm{rneDiv}(q,r,d)$ returns $q+1$ if $2r>d$ or ($2r=d$ and $q$ odd), else $q$; $\mathrm{rshiftRNE}(n,s)=\mathrm{rneDiv}(\lfloor n/2^s\rfloor, n\bmod 2^s, 2^s)$. For a 64-row total $T$ in units of $2^{-24}$ (mean in units of $2^{-30}$), \lean{finish} sets $\mathit{sh}=\max(6,\mathrm{bitlen}|T|-11)$ and returns the bit pattern $(\mathit{sh}-6)\cdot1024+\mathrm{rshiftRNE}(|T|,\mathit{sh})$, plus $32768$ if $T<0$. The shift 6 is the binary16 subnormal spacing $2^{-24}=2^6\cdot2^{-30}$; for normal results, a significand carry into bit 11 increments the exponent field by the usual encoding identity.
+
+\begin{theorem}[Rounding error and schedule freedom; \lean{rneDiv_err}, \lean{rshiftRNE_err}, \lean{finish_schedule_free}]
+For $r<d$, $|2(\mathrm{rneDiv}(q,r,d)\,d)-2(dq+r)|\le d$; hence $|2\,\mathrm{rshiftRNE}(n,s)\,2^s-2n|\le 2^s$ (within half an output step). For trees over permuted leaves, $\mathrm{finish}(\mathit{eval}(t))=\mathrm{finish}(\mathit{eval}(u))$.
+\end{theorem}
+
+\paragraph{Closed witnesses.} By kernel \texttt{decide}: \lean{units_one} ($\mathtt{0x3c00}\mapsto 2^{24}$), \lean{units_max} ($\mathtt{0x7bff}\mapsto\mathrm{MAXU}$), \lean{units_min_sub} ($\mathtt{0x8001}\mapsto-1$), \lean{units_inf} ($\mathtt{0x7c00}\mapsto\texttt{none}$), \lean{finish_one}, \lean{finish_zero}, \lean{finish_neg_to_zero} (a negative total rounding to zero yields $-0=\mathtt{0x8000}$), \lean{finish_max} ($64\cdot\mathrm{MAXU}\mapsto\mathtt{0x7bff}$), \lean{finish_tie_even} (exact tie $1+2^{-11}\mapsto\mathtt{0x3c00}$) and \lean{finish_double_rounding_witness}.
+
+\begin{remark}[The double-rounding witness]
+Take one channel whose 64 rows are $64$, $2^{-5}$, $2^{-24}$ and 61 zeros. The exact total is $2^{30}+2^{19}+1$ units, so the exact mean is $1+2^{-11}+2^{-30}$, just above the tie between $\mathtt{0x3c00}$ and $\mathtt{0x3c01}$; \lean{finish} returns $\mathtt{0x3c01}$. In FP32 sequential accumulation, $64+2^{-5}$ is exact but adding $2^{-24}$ is absorbed (the FP32 spacing at 64 is $2^{-17}$); the mean is then exactly $1+2^{-11}$, which rounds to even, $\mathtt{0x3c00}$. The two references differ by one binary16 ULP. The FP32 behaviour was checked numerically; the Lean statement concerns the exact finish only.
+\end{remark}
+
+\subsection{\texorpdfstring{PDCSR128: range-bounded binary32 grid and 128-bit carry (23 theorems)}{PDCSR128: range-bounded binary32 grid and 128-bit carry (23 theorems)}}
+
+\begin{definition}[Range-bounded binary32 units]
+For a 32-bit pattern $b$ with sign $s$, exponent field $e$ and fraction $f$: $\mathrm{units}_{128}(b)=0$ if $b$ encodes $\pm0$; $(-1)^s(2^{23}+f)\,2^{e-45}$ if $45\le e\le 142$; and \texttt{none} (a \emph{violation}) otherwise. Since a normal binary32 value is $(2^{23}+f)\,2^{e-150}$, this is the value in units of $2^{-105}$. The accepted range is exactly $x=\pm0$ or $2^{-82}\le|x|<2^{16}$.
+\end{definition}
+
+\begin{theorem}[Grid, violation set, and carry width; \lean{units128_bound}, \lean{units128_none_iff}, \lean{sum64_bound128}, \lean{wrap128_exact}, \lean{carry_fits128}]
+If $\mathrm{units}_{128}(b)=u$ then $|u|\le\mathrm{MAXT}=(2^{24}-1)\,2^{97}<2^{121}$ (\lean{maxt_eq}, \lean{maxt_lt}). $\mathrm{units}_{128}(b)=\texttt{none}$ if and only if $b$ is not $\pm0$ and $e\notin[45,142]$. Any list of at most 64 values with $|x|\le\mathrm{MAXT}$ sums strictly inside $(-2^{127},2^{127})$; hence every tree over at most 64 in-range leaves satisfies $\mathit{evalW}_{128}(t)=\mathit{eval}(t)$, and for a cut below 64 the window state is $\mathsf{acc}(|l|,\sum l)$ with $\bmodw_{128}(\sum l)=\sum l$.
+\end{theorem}
+\noindent\emph{Proof architecture.} Identical in shape to PDCSF16: \lean{mag_le} bounds $(2^{23}+f)2^{e-45}\le(2^{24}-1)2^{97}$; \lean{units128_none_iff} unfolds the two guards with \texttt{ite\_eq\_right}; $64\cdot\mathrm{MAXT}<2^{127}$ follows from the closed constant \lean{pow127} by \texttt{omega}. The per-channel carry is 16 bytes.
+
+\paragraph{Single rounding from the 128-bit grid.} The mean is in units of $2^{-111}$, and the binary16 subnormal spacing is $2^{87}$ such units, so \lean{finish128} uses minimum shift 87. A staged bit-length (\lean{bitlen128}, four stages of at most 32 halvings) keeps kernel recursion bounded so that the witnesses are decidable without \texttt{native\_decide}. Witnesses: \lean{finish128_one}, \lean{finish128_zero}, \lean{finish128_tie_even}, and \lean{finish128_double_rounding_witness} (the rows of the remark above, now in units of $2^{-105}$: $64\cdot2^{105}+2^{100}+2^{81}\mapsto\mathtt{0x3c01}$); \lean{finish128_schedule_free} gives schedule freedom. Range witnesses: \lean{units128_one} ($1.0\mapsto2^{105}$), \lean{units128_neg_zero}, \lean{units128_min_in_range} ($2^{-82}$), \lean{units128_max_in_range} ($\mathtt{0x477fffff}$, just below $2^{16}$), and four violations: $2^{16}$ (\lean{units128_two_pow_16_violates}), the smallest subnormal, $2^{-83}$, and $+\infty$. If the rounded mean would exceed the binary16 range ($|{\rm mean}|>65504$ is possible for in-range binary32 keys), the contract fails closed; \lean{finish128} is not specified for that case.
+
+\subsection{Verification protocol and results}
+
+Each module set was checked on an x86\_64 Linux host and an aarch64 Linux host with the same pinned toolchain (\texttt{leanprover/lean4:v4.37.0}). The gates were: a SHA-256 check of the package; a static scan forbidding \texttt{sorry}, \texttt{admit}, \texttt{axiom} declarations, \texttt{native\_decide}, \texttt{unsafe} and Mathlib; \texttt{lake build} of all modules; \texttt{\#print axioms} on every public theorem; a \texttt{pp.all} freeze of 25 headline declarations; three non-vacuity probes; and \texttt{leanchecker --fresh} replay of every module.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Axiom usage per module (identical on both ISAs). ``Classical'' is $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. No theorem depends on any other axiom.}
+\label{tab:axioms}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Module & Theorems & Classical & \texttt{propext} only & None \\
+\midrule
+\lean{PDCSAccum} & 39 & 25 & 7 & 7 \\
+\lean{PDCSF16} & 20 & 8 & 0 & 12 \\
+\lean{PDCSR128} & 23 & 6 & 0 & 17 \\
+\midrule
+Total & 82 & 39 & 7 & 36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} All gates passed on both ISAs (Table~\ref{tab:axioms}). The \texttt{pp.all} output digest, identical on x86\_64 and on aarch64, is
+\begin{center}\small\texttt{dc7dc1e759c64c395c5a90c6d30fdb1095ce655bcd27b46d3046bb05217c14f4}\end{center}
+and all 25 per-declaration digests agree across ISAs. The 18 PDCSAccum and PDCSF16 headline digests reproduce the earlier two-module freeze (\texttt{90625155\ldots}) exactly, so adding PDCSR128 changed no prior statement. Fresh replay took 55.11\,s, 52.17\,s and 51.52\,s per module on x86\_64 and 23.67\,s, 23.45\,s and 23.62\,s on aarch64; builds took 3.71\,s and 1.92\,s.
+
+\paragraph{Non-vacuity probes.} A bound such as $\mathit{evalW}_{47}=\mathit{eval}$ would be trivially true if wrapping never occurred, so each module ships a probe (directory \texttt{probes/}) whose examples are closed by \texttt{decide}. P01: $\bmodw_8(200)=-56$; a tree whose partial sum 200 overflows 8 bits but whose total 50 is in range still returns 50; the hypotheses of \lean{wrapped_schedule_exact} are satisfiable; $\mathrm{sel3}(5,3,3)=1$ (lowest-index tie); $\sigma([1,2,3])=\mathsf{acc}(3,6)$; $\mathrm{div}_{64}(-33)=-1$. P02: $\mathrm{units}(\mathtt{0x3c01})=1025\cdot 2^{14}$; $\mathrm{finish}(64\cdot1025\cdot2^{14})=\mathtt{0x3c01}$; $\bmodw_{47}(2^{46})=-2^{46}$; a concrete instance of \lean{carry_fits47}. P03: $\mathrm{units}_{128}(\mathtt{0x3f800000})=2^{105}$; $\mathrm{finish128}(64\cdot2^{105})=\mathtt{0x3c00}$; $\bmodw_{128}(2^{127})=-2^{127}$; $\mathrm{units}_{128}(\mathtt{0x16000000})=\texttt{none}$; a concrete instance of \lean{carry_fits128}. All probes compile without \texttt{sorry} on both ISAs.
+
+\paragraph{Release sources.} The v1.2.0 Lean files differ from the verified package only inside comments (wording of module headers and docstrings). \texttt{repro/verify\_all.py} strips comments and checks the SHA-256 of the remaining code against digests computed from the verified sources.
+
+\section{Synthetic Two-ISA Study}
+\label{sec:synthetic}
+
+\paragraph{Harness.} A C++20 implementation of one head ($D=128$) with the window-64 center, a three-way nearest-center selector (plain, calibration, session), RoPE from tables shipped with the inputs (no libm in compared paths), and a Q4\_0-style 4-bit codec. Correctness builds used \texttt{g++ -std=c++20 -O3 -ffp-contract=off -fno-fast-math} (g++ 13.3.0) without \texttt{-march}, with software binary16 conversion and one pinned core (4-thread cells are time-sliced; correctness only). Inputs: 19 sets, namely 8 Gaussian sets generated with NumPy (two families, seeds 100 and 200, $T\in\{160,2048\}$), 8 equivalents from a libm-free portable generator, and 3 near-tie sets designed so that the exact window mean lies just off a binary16 rounding tie on which FP32 sequential accumulation lands (rows $3..63$ of the window are zero). Each set runs under a binary16 key contract (keys rounded to binary16 before accumulation) and a binary32 contract, giving 38 configurations.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Accumulation arms. ``Pinned'' arms have a fixed rounding sequence; ``exact'' arms compute the exact sum and round once.}
+\label{tab:arms}
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}LLP{2.6cm}@{}}
+\toprule
+\textbf{Arm} & \textbf{Window sum (over rows)} & \textbf{Selector (over channels)} & \textbf{Class} \\
+\midrule
+A-seq & Sequential FP32, rows in absolute order & Sequential FP32 & Pinned \\
+NP-emul & Sequential FP32 & Emulated NumPy pairwise sum (8 accumulators) & Pinned \\
+C1-tree & Sequential FP32 & Fixed adjacent-pair tree & Pinned \\
+C3-exact & Superaccumulator (any finite FP32; 128\,B per channel), one RNE & Exact squared distance & Exact (reference) \\
+E16-grid & 47-bit sum on the $2^{-24}$ grid, one RNE (binary16 contract) & Exact & Exact \\
+R128-exact & 128-bit sum on the $2^{-105}$ grid, one RNE (real-key study) & Exact & Exact in range \\
+B-int-dist/score & INT32 fixed point ($F=16$, saturating), $\mathrm{div}_{64}$ & INT64 distance or score & Separate integer contract \\
+CT-chunktree & FP32 tree per chunk, then added & Sequential & Control (unpinned) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Gates (fixed before the full runs).} G1: for every pinned or exact arm, cold-run invariance over chunkings $\{7,64,T\}$ and threads $\{1,4\}$, prefix runs, resume from snapshot, branch prefix and branch resume all give zero differing rows at cuts $1..65$ and $127..513$, and the carry bytes at chunk 64 with 4 threads equal those at chunk 1. G2: per-file SHA-256 comparison across ISAs. G3: distance and score selectors agree, and the two integer arms produce identical files. G4: negative controls (dropping a term, perturbing the carry, and a chunk-mean positive control) must change the output. G5: C++ arms equal the NumPy references byte for byte. G6: E16-grid equals C3-exact under the binary16 contract. The near-tie outcome was predicted before computation: A-seq differs from C3 (and E16) in 128 of 128 channels by exactly one binary16 ULP.
+
+\paragraph{Results.} On both ISAs, gates G1 and G3--G6 passed on 38 of 38 configurations. Across ISAs, 19 of 19 input sets and \textbf{437 of 437 cold output files} were byte-identical (9 files per binary16 configuration and 14 per binary32 configuration). The near-tie prediction was confirmed on all \textbf{12 of 12} near-tie rows (3 inputs, 2 contracts, 2 ISAs): A-seq differed from C3 in 128 of 128 channels, each by exactly one binary16 ULP, and from E16 identically under the binary16 contract. Each arm remained self-consistent; only the declared reference differed. Hence ``bitwise portable'' is meaningful only once the rounding reference is named.
+
+\paragraph{Carry hazard.} For the unpinned CT control under the binary32 contract, the carry bytes at chunk 64 with 4 threads differed from the sequential carry at \textbf{60 of the 63 cuts below row 64} on all 16 Gaussian configurations, identically on both ISAs. Cuts 1--3 coincide because a tree over three terms evaluates in the sequential order; at cuts $\ge 64$ every arm stores the frozen center. In every invariance cell the cold outputs nevertheless matched, because rounding the center to binary16 hid the carry difference. An unpinned FP32 snapshot is therefore schedule-dependent even when outputs look identical. On the 3 near-tie binary32 inputs CT showed no difference, as expected, because rows $3..63$ are zero and every order is exact.
+
+\paragraph{Disclosed gate revision.} In the preceding full run, G4 failed on 10 of 38 configurations, identically on both ISAs, while G1, G3, G5 and G6 passed. Two causes were identified: selector-mediated controls were applied to near-tie inputs whose suffix never selects the session center, so the corrupted carry could not reach the output; and a relative bit-22 perturbation of the FP32 carry moved the center by less than half a binary16 ULP. G4 was then revised: selector controls are gated only when the session center is selected in at least one row, and the gated perturbation became an absolute $+64$ on the sum ($+1$ on the center), with the bit-22 count still reported. The revised rules were validated on these failure classes before the reported run, the earlier run remains a failure in the evidence set, and the science gates were not changed. The revision was made after seeing results and should be weighed accordingly.
+
+\section{Real-Key Study}
+\label{sec:realkey}
+
+\paragraph{Data.} SmolLM2-135M~\cite{Allal2025smollm2} (8-bit GGUF weights) was run through a pinned llama.cpp CPU build on each ISA over a 640-token Apache-2.0 text, with a disjoint calibration text. Pre-RoPE keys were captured for all 30 layers $\times$ 3 KV heads ($D=64$), giving 90 heads per ISA. The K projections differ between x86\_64 and aarch64 at identical pins, so the two ISAs contribute independent samples and the real-key G2 check is per-ISA self-consistency, not cross-ISA identity. All gates (G1, G3--G6) passed on 180 of 180 head configurations.
+
+\paragraph{Pre-registered rule.} Before either result existed, a rule was sealed: head $h$ is \emph{order-sensitive} if (i)~A-seq differs from C3 in at least one channel of the frozen center under the binary32 contract, or (ii)~the CT control reaches the output in any chunk/thread cell. With $k_h$ order-sensitive heads out of $n_h=180$, the model-level risk is $P=1-(1-p_h)^{90}$, reported via the Clopper--Pearson 95\% interval. If $k_h\ge2$, the canonical carry is exact by default.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Real-key results (SmolLM2-135M, $T=640$, both ISAs pooled; CP = Clopper--Pearson 95\%).}
+\label{tab:realkey}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Count & CP 95\% interval \\
+\midrule
+Order-sensitive heads $k_h/n_h$ (x86\_64: 6, aarch64: 3) & 9/180 & $p_h\in[2.31\%,\,9.28\%]$ \\
+Model-level risk $P$ for a 90-head snapshot & --- & $[87.8\%,\,99.98\%]$ \\
+A-seq $\ne$ C3 channels, binary32 contract & 4/11{,}520 & $[9.46\times10^{-5},\,8.89\times10^{-4}]$ \\
+A-seq $\ne$ E16 channels, binary16 contract & 0/11{,}520 & $[0,\,3.20\times10^{-4}]$ \\
+Heads whose CT carry bytes differ from sequential & 180/180 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:realkey}. Of the 9 order-sensitive heads, 4 satisfy both conditions and 5 only (ii): the sequential order happened to round like the exact sum but some tree order did not. Where (ii) occurs, all 576 rows from 64 to 639 change in every reaching cell, at 1 and 4 threads. All differing channels are one binary16 ULP apart. Selector decisions never differed among the pinned FP32 arms and C3. The rule's exact-by-default branch applies: an unspecified summation order is not an acceptable carry format, and the binary16 contract uses E16.
+
+\paragraph{128-bit carry on real keys.} A second run per ISA covered 21 heads (layers 4, 7, 13, 22, 24, 25, 29; all 3 heads each), including all 9 order-sensitive heads, and reproduced the earlier captures byte for byte per ISA. A new gate G7 required R128 to equal C3 byte for byte under both contracts. G7 held on \textbf{42 of 42} head--ISA pairs, R128 saw \textbf{zero range violations} on both ISAs, and on every order-sensitive head R128 gave the order-free exact center identical to C3. Self-tests included the range edges, $-0$, and agreement of R128 with the superaccumulator on 512 random in-range sets. The binary32 contract specifies a fallback: if any accumulated term is a violation, the snapshot is written with C3 and flagged, and R128 bytes are never produced from a violating term.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Snapshot carry per head at $D=64$ (4-byte count included) and as a share of the 4-bit K+V payload (72\,B per row) at cut $c$. Identical on both ISAs. From row 64 every arm stores the same 128\,B binary16 center.}
+\label{tab:ram}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Arm & Carry ($c<64$) & $c=1$ & $c=16$ & $c=63$ & $c=64$ & $c=89$ & $c=640$ \\
+\midrule
+A-seq (pinned FP32) & 260\,B & 361.11\% & 22.57\% & 5.73\% & 2.78\% & 2.00\% & 0.28\% \\
+R128-exact & 1{,}028\,B & 1427.78\% & 89.24\% & 22.66\% & 2.78\% & 2.00\% & 0.28\% \\
+C3-exact & 8{,}196\,B & 11383.33\% & 711.46\% & 180.69\% & 2.78\% & 2.00\% & 0.28\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Memory.} Table~\ref{tab:ram}. The carry is transient: every arm exceeds 2\% of the K+V payload below row 64, R128 costs $4\times$ A-seq and $1/8$ of C3, and from row 89 every arm is at or below 2\%. Under the binary16 contract, E16 needs 6\,B per channel (772\,B per head at $D=128$, 388\,B at $D=64$).
+
+\paragraph{Throughput (x86\_64 only, non-authoritative).} A correctness smoke of a key-write throughput harness (center, RoPE, Q4 encode, restored key; one thread, five repetitions, alternating arm order) ran on a shared x86\_64 host. Its correctness gates passed (self-tests, equality with the sweep outputs, native-build equals portable-build outputs, and timed outputs equal cold outputs). Its timings are labelled non-authoritative by the harness because the host was shared; no aarch64 timing exists. Table~\ref{tab:perf} gives medians from the portable build; ratios are recomputed from the displayed medians.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Key-write component, window-64 center, prefill, median of 5 (ns). x86\_64 only; \emph{non-authoritative} shared-host smoke. Ratio $=t_{\mathrm{arm}}/t_{\text{A-seq}}$ under the same contract and $T$.}
+\label{tab:perf}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Contract & $T$ & A-seq & Exact arm & Exact (ns) & Ratio \\
+\midrule
+binary32 & 640 & 555{,}920 & R128-exact & 641{,}780 & 1.154 \\
+binary32 & 640 & 555{,}920 & C3-exact & 728{,}880 & 1.311 \\
+binary16 & 640 & 544{,}069 & E16-grid & 656{,}980 & 1.208 \\
+binary32 & 64 & 58{,}590 & R128-exact & 154{,}690 & 2.640 \\
+binary16 & 64 & 55{,}330 & E16-grid & 149{,}040 & 2.694 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pre-registered placement rule keeps the exact carry in the write path if $1-t_{\text{A-seq}}/t_{\mathrm{exact}}\le 0.10$ for R128 (binary32) and E16 (binary16) at $T=640$ on both ISAs, and otherwise uses the exact accumulator only when a snapshot is materialized. The smoke values are $0.134$ and $0.172$, above the threshold, but they are non-authoritative and single-ISA, so \textbf{the placement decision is open}. The $T=64$ rows are dominated by per-sequence setup and should not be read as steady-state cost. These figures concern one component; nothing is implied about end-to-end inference throughput.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why exactness rather than a pinned order.} A pinned FP32 order (A-seq) is portable across ISAs because IEEE addition is correctly rounded, and in the synthetic study it was byte-identical across hosts. But it forbids every parallel or chunked reduction of the window, and its reference is not the correctly rounded mean: the near-tie inputs show a one-ULP difference in every channel, and real keys show such differences in 4 of 11{,}520 channels. The exact carries remove both issues at a transient memory cost that vanishes at row 64.
+
+\paragraph{Why the cut below 64 matters.} Engines that commit state only at grid boundaries~\cite{Zhu2026unimatch,Wang2026samepath} recompute or pad partial chunks. A branch at token 17 then needs either the 17 prefix rows or a carry. The theorems \lean{o64state_short} and \lean{early_fork} show that the carry $(\text{count},\text{exact sum})$ suffices without the rows, and the 47- and 128-bit bounds show that it fits a fixed word.
+
+\paragraph{Selector.} The integer identity $\mathrm{dist}=\|x\|^2-\mathrm{score}$ makes the cheaper score form an exact substitute for distance. In the measurements, FP32 selector decisions also never differed between pinned arms, but that is an empirical observation, not a guarantee.
+
+\section{Limitations and Scope}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Formal scope.} PDCSAccum covers integer semantics and abstract machines; PDCSF16 covers finite binary16 inputs (exponent field 31 maps to \texttt{none}); PDCSR128 covers binary32 inputs equal to $\pm0$ or with $2^{-82}\le|x|<2^{16}$. Nothing is claimed for out-of-range binary32, BF16, or FP32 hardware arithmetic, or about any GPU or CPU kernel upstream of the accumulator (projections, attention, recurrent layers).
+  \item \textbf{Rounding.} No theorem states that \lean{finish} or \lean{finish128} equals IEEE roundTiesToEven conversion for every total. The support is the half-step error bound for the shift, the closed witnesses, and the measured byte equality of E16 and R128 with the independent C3 implementation (gates G6 and G7).
+  \item \textbf{Codec and serialization.} \lean{restart_sufficient} and \lean{early_fork} assume a round-tripping codec; the byte format itself is not formalized.
+  \item \textbf{Empirical scope.} One synthetic head and one small model (one build, one text); CPU only, one core; correctness runs. Cross-ISA identity was shown for two hosts with g++ 13.3.0, not in general. Real keys differ across ISAs, so real-key results are per-ISA. Rates depend on the key distribution and the 64-row window.
+  \item \textbf{Throughput.} Only an x86\_64 non-authoritative smoke exists; the exact-in-path versus exact-at-snapshot decision is open.
+  \item \textbf{Gate revision.} One negative-control gate was revised after observing results (Section~\ref{sec:synthetic}).
+  \item \textbf{Open questions.} Whether 47 bits is the minimum carry width for the correctly rounded binary16 mean, and general-window analogues of the width bounds, are not addressed here; finite-range checks of such bounds exist outside this release and are not part of its claims. A BF16 key contract and GPU realizations are future work.
+\end{itemize}
+\noindent Priority is unassessed (dated comparison, December 20, 2026).
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The repository contains the three modules, \texttt{Audit.lean} (one \texttt{\#print axioms} command per public theorem, 82 in total), the probes, this paper, and \texttt{SHA256SUMS}. With the pinned toolchain (\texttt{lean-toolchain}: \texttt{leanprover/lean4:v4.37.0}) and no dependencies:
+\begin{verbatim}
+sha256sum --strict -c SHA256SUMS
+python3 repro/verify_all.py
+lake build PDCSAccum PDCSF16 PDCSR128
+lake env lean Audit.lean
+for p in probes/*.lean; do lake env lean "$p"; done
+for m in PDCSAccum PDCSF16 PDCSR128; do lake env leanchecker --fresh "$m"; done
+\end{verbatim}
+\texttt{verify\_all.py} checks for forbidden constructs, the 82 audited names, the probe files, and the code digests. The C++ harnesses and captured key data are not part of this release; Sections~\ref{sec:synthetic}--\ref{sec:realkey} report their verified outcomes.
+
 {\footnotesize\raggedright
-\bibliographystyle{plain}
+\bibliographystyle{plainnat}
 \bibliography{references}
 }
 

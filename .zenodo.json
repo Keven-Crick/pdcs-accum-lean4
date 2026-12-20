@@ -1,6 +1,6 @@
 {
-  "title": "Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry, and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4",
-  "description": "Version 1.1.0. Pure-Init Lean 4.37.0 (zero Mathlib, zero sorry, zero native_decide; 82/82 standard-axiom public theorems) extending v1.0.0 (PDCSAccum 39 theorems + PDCSF16 20 theorems, all 18 v1.0.0 per-name digests unchanged) with PDCSR128 (23 theorems): exact 2^-105 grid decoding, violation characterization, order-free 128-bit wrapping carry (1,028 B/head), and schedule-free single round-half-even to binary16 for IEEE binary32 inputs inside +-0 or 2^-82 <= |x| < 2^16. Dual-ISA verified across x86_64 and aarch64 with fresh leanchecker replay and byte-identical pp.all freeze dc7dc1e7. Scope excludes out-of-range binary32, BF16, FP32 hardware arithmetic, and upstream kernels. Priority is unassessed.",
+  "title": "Portable Deterministic Accumulation State: Schedule-Free Restart Carries for Binary16 and Range-Bounded Binary32 in Pure Lean 4",
+  "description": "Version 1.2.0. Full 10-page paper plus pure-Init Lean 4.37.0 library (zero Mathlib, zero sorry, zero native_decide; 82/82 public theorems using standard axioms only: PDCSAccum 39, PDCSF16 20, PDCSR128 23). Proves that wrapped fixed-point accumulation is exact under every reduction tree when n*M < 2^(w-1), that a serialized window-64 snapshot is sufficient for bit-identical restart and fork at every cut, that every finite IEEE binary16 value lies on the 2^-24 grid so at most 64 of them fit a 47-bit carry, and that binary32 values equal to +-0 or with 2^-82 <= |x| < 2^16 lie on the 2^-105 grid below 2^121 so at most 64 of them fit a 128-bit carry, each with a single round-half-even to binary16. Dual-ISA verified (x86_64 and aarch64) with fresh leanchecker replay and byte-identical pp.all digest dc7dc1e7; non-vacuity probes included. The paper adds a dated prior-art comparison and a two-ISA empirical study: 437/437 synthetic output files byte-identical across ISAs, a pre-registered one-ULP double-rounding effect in 128/128 channels on 12/12 near-tie rows, an FP32 chunk-tree carry hazard at 60 of 63 sub-window cuts, and on real SmolLM2-135M keys 9/180 order-sensitive heads (Clopper-Pearson 95% [2.31%, 9.28%]) with the 128-bit carry byte-identical to a generic exact superaccumulator and 0 range violations. Throughput data are x86-only and non-authoritative. No theorem statement or proof changed relative to 1.1.0. Scope excludes out-of-range binary32, BF16, FP32 hardware arithmetic and upstream kernels. Priority is unassessed.",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -11,9 +11,10 @@
     }
   ],
   "license": "apache-2.0",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "keywords": [
     "deterministic accumulation",
+    "restart state",
     "binary16",
     "binary32",
     "fixed-point arithmetic",

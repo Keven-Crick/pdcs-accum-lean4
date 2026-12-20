@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this Lean 4 library or paper, please cite it as below."
 type: software
-title: "Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry, and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4"
-version: 1.1.0
+title: "Portable Deterministic Accumulation State: Schedule-Free Restart Carries for Binary16 and Range-Bounded Binary32 in Pure Lean 4"
+version: 1.2.0
 date-released: 2026-12-20
 doi: "10.5281/zenodo.25447102"
 license: Apache-2.0
@@ -15,6 +15,7 @@ authors:
     affiliation: "Independent Researcher"
 keywords:
   - deterministic accumulation
+  - restart state
   - binary16
   - binary32
   - fixed-point arithmetic

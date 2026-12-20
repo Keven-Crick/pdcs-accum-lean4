@@ -3,7 +3,7 @@ PDCSF16 — Pure-Init Lean 4.37.0 binary16 exact-carry companion module of PDCSA
 INPUT CONTRACT: finite IEEE binary16 bit patterns ONLY. Nothing here applies to BF16 or FP32 inputs (their exact grids
 need resolution 2^-133 / 2^-149 and far more than 47 bits); those contracts are kept separate.
 Design credit: the integer-grid sum, the 47-bit carry bound and the single ties-to-even rounding follow Keven Crick's
-oracle inputs/exact-grid-and-fp16-oracle-20261220/fp16_mean64.py (sha256 730a4a4f...), restated and proved here.
+reference oracle `fp16_mean64.py`, restated and proved here.
 
 Every finite binary16 is an exact integer multiple of 2^-24 ("units"). Stated and proved:
   * `units_bound`: |units| <= 65504 * 2^24 = MAXU for every finite pattern; e = 31 (inf/NaN) is rejected (`none`);
