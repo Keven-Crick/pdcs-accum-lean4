@@ -1,10 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this Lean 4 library or paper, please cite it as below."
 type: software
-title: "Schedule-Free Fixed-Point Accumulation, Restart Sufficiency, and Exact 47-Bit Binary16 Carry Semantics in Pure Lean 4"
-version: 1.0.0
+title: "Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry, and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4"
+version: 1.1.0
 date-released: 2026-12-20
-doi: "10.5281/zenodo.25442492"
 license: Apache-2.0
 repository-code: "https://github.com/Keven-Crick/pdcs-accum-lean4"
 authors:
@@ -16,6 +15,7 @@ authors:
 keywords:
   - deterministic accumulation
   - binary16
+  - binary32
   - fixed-point arithmetic
   - Lean 4
   - formal verification

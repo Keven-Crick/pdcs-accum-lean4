@@ -4,6 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import PDCSAccum
 import PDCSF16
+import PDCSR128
 
 #print axioms PDCSAccum.lsum_nil
 #print axioms PDCSAccum.lsum_cons
@@ -64,3 +65,26 @@ import PDCSF16
 #print axioms PDCSF16.finish_neg_to_zero
 #print axioms PDCSF16.finish_max
 #print axioms PDCSF16.finish_schedule_free
+#print axioms PDCSR128.b97_eq
+#print axioms PDCSR128.maxt_eq
+#print axioms PDCSR128.maxt_lt
+#print axioms PDCSR128.mag_le
+#print axioms PDCSR128.units128_bound
+#print axioms PDCSR128.units128_none_iff
+#print axioms PDCSR128.pow127
+#print axioms PDCSR128.sum64_bound128
+#print axioms PDCSR128.wrap128_exact
+#print axioms PDCSR128.carry_fits128
+#print axioms PDCSR128.finish128_one
+#print axioms PDCSR128.finish128_double_rounding_witness
+#print axioms PDCSR128.finish128_tie_even
+#print axioms PDCSR128.finish128_zero
+#print axioms PDCSR128.units128_one
+#print axioms PDCSR128.units128_neg_zero
+#print axioms PDCSR128.units128_min_in_range
+#print axioms PDCSR128.units128_max_in_range
+#print axioms PDCSR128.units128_two_pow_16_violates
+#print axioms PDCSR128.units128_subnormal_violates
+#print axioms PDCSR128.units128_below_range_violates
+#print axioms PDCSR128.units128_inf_violates
+#print axioms PDCSR128.finish128_schedule_free

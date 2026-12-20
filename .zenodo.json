@@ -1,6 +1,6 @@
 {
-  "title": "Schedule-Free Fixed-Point Accumulation, Restart Sufficiency, and Exact 47-Bit Binary16 Carry Semantics in Pure Lean 4",
-  "description": "Version 1.0.0. Pure-Init Lean 4.37.0 (zero Mathlib, zero sorry, zero native_decide; 59/59 standard-axiom public theorems) formalization of schedule-free wrapped fixed-point accumulation, 64-row once-rounded state, snapshot/restart/fork sufficiency (PDCSAccum, 39 theorems), and exact 2^-24 grid 47-bit carry plus single round-half-even semantics for finite IEEE binary16 inputs (PDCSF16, 20 theorems, including closed double-rounding witness 0x3c01). Dual-ISA verified across x86_64 and aarch64 with fresh leanchecker replay and byte-identical pp.all freeze 90625155. Scope: integer semantics, abstract streaming, and finite binary16 inputs only (no BF16/FP32 or upstream kernel claims). Priority is unassessed.",
+  "title": "Schedule-Free Fixed-Point Accumulation, Exact 47-Bit Binary16 Carry, and Range-Bounded 128-Bit Binary32 Carry in Pure Lean 4",
+  "description": "Version 1.1.0. Pure-Init Lean 4.37.0 (zero Mathlib, zero sorry, zero native_decide; 82/82 standard-axiom public theorems) extending v1.0.0 (PDCSAccum 39 theorems + PDCSF16 20 theorems, all 18 v1.0.0 per-name digests unchanged) with PDCSR128 (23 theorems): exact 2^-105 grid decoding, violation characterization, order-free 128-bit wrapping carry (1,028 B/head), and schedule-free single round-half-even to binary16 for IEEE binary32 inputs inside +-0 or 2^-82 <= |x| < 2^16. Dual-ISA verified across x86_64 and aarch64 with fresh leanchecker replay and byte-identical pp.all freeze dc7dc1e7. Scope excludes out-of-range binary32, BF16, FP32 hardware arithmetic, and upstream kernels. Priority is unassessed.",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -11,10 +11,11 @@
     }
   ],
   "license": "apache-2.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "keywords": [
     "deterministic accumulation",
     "binary16",
+    "binary32",
     "fixed-point arithmetic",
     "Lean 4",
     "formal verification"

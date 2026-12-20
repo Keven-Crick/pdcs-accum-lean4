@@ -1,8 +1,11 @@
 name = "PDCSAccum"
-defaultTargets = ["PDCSAccum", "PDCSF16"]
+defaultTargets = ["PDCSAccum", "PDCSF16", "PDCSR128"]
 
 [[lean_lib]]
 name = "PDCSAccum"
 
 [[lean_lib]]
 name = "PDCSF16"
+
+[[lean_lib]]
+name = "PDCSR128"
