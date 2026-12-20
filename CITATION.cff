@@ -4,6 +4,7 @@ type: software
 title: "Schedule-Free Fixed-Point Accumulation, Restart Sufficiency, and Exact 47-Bit Binary16 Carry Semantics in Pure Lean 4"
 version: 1.0.0
 date-released: 2026-12-20
+doi: "10.5281/zenodo.25442492"
 license: Apache-2.0
 repository-code: "https://github.com/Keven-Crick/pdcs-accum-lean4"
 authors:
