@@ -4,7 +4,7 @@ type: software
 title: "Portable Deterministic Accumulation State: Schedule-Free Restart Carries for Binary16 and Range-Bounded Binary32 in Pure Lean 4"
 version: 1.2.0
 date-released: 2026-12-20
-doi: "10.5281/zenodo.25447102"
+doi: "10.5281/zenodo.25449386"
 license: Apache-2.0
 repository-code: "https://github.com/Keven-Crick/pdcs-accum-lean4"
 authors:

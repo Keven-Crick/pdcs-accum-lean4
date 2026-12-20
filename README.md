@@ -1,11 +1,11 @@
 # Portable Deterministic Accumulation State: Schedule-Free Restart Carries for Binary16 and Range-Bounded Binary32 in Pure Lean 4
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25447102.svg)](https://doi.org/10.5281/zenodo.25447102)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25449386.svg)](https://doi.org/10.5281/zenodo.25449386)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0%20(Init%20only)-1B3B6F.svg)](lean-toolchain)
 
 **Author:** Keven Crick (`kevencrick@icloud.com`, ORCID: [0009-0005-1705-5205](https://orcid.org/0009-0005-1705-5205))  
-**Version:** `1.2.0` (December 20, 2026) · **Zenodo DOI:** [`10.5281/zenodo.25447102`](https://doi.org/10.5281/zenodo.25447102) (Concept DOI: [`10.5281/zenodo.25442491`](https://doi.org/10.5281/zenodo.25442491))  
+**Version:** `1.2.0` (December 20, 2026) · **Zenodo DOI:** [`10.5281/zenodo.25449386`](https://doi.org/10.5281/zenodo.25449386) (Concept DOI: [`10.5281/zenodo.25442491`](https://doi.org/10.5281/zenodo.25442491))  
 **Paper:** [`paper/main.pdf`](paper/main.pdf) (10 pages: problem setting, dated prior-art comparison, full theorem statements and proof architecture, two-ISA empirical study, limitations, reproduction)  
 **License:** Apache-2.0
 
